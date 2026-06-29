@@ -1,0 +1,22 @@
+{
+  "name": "cursor-otel-hook",
+  "displayName": "Cursor OTEL Tracing",
+  "description": "OpenTelemetry tracing for Cursor agent sessions. Captures tool use, shell execution, file operations, MCP calls, and subagent activity as OTEL spans.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Rite",
+    "email": "michael.cohen@rite.build"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/shplishka/cursor-otel-hook",
+  "keywords": [
+    "opentelemetry",
+    "tracing",
+    "observability",
+    "otel",
+    "langsmith",
+    "tempo",
+    "grafana"
+  ],
+  "skills": "skills/"
+}

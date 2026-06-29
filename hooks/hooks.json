@@ -1,0 +1,79 @@
+{
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "./scripts/otel-hook.sh"
+      }
+    ],
+    "sessionEnd": [
+      {
+        "command": "./scripts/otel-hook.sh"
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "./scripts/otel-hook.sh"
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "./scripts/otel-hook.sh"
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "command": "./scripts/otel-hook.sh"
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": "./scripts/otel-hook.sh"
+      }
+    ],
+    "afterShellExecution": [
+      {
+        "command": "./scripts/otel-hook.sh"
+      }
+    ],
+    "beforeMCPExecution": [
+      {
+        "command": "./scripts/otel-hook.sh"
+      }
+    ],
+    "afterMCPExecution": [
+      {
+        "command": "./scripts/otel-hook.sh"
+      }
+    ],
+    "beforeReadFile": [
+      {
+        "command": "./scripts/otel-hook.sh"
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "./scripts/otel-hook.sh"
+      }
+    ],
+    "beforeSubmitPrompt": [
+      {
+        "command": "./scripts/otel-hook.sh"
+      }
+    ],
+    "subagentStart": [
+      {
+        "command": "./scripts/otel-hook.sh"
+      }
+    ],
+    "subagentStop": [
+      {
+        "command": "./scripts/otel-hook.sh"
+      }
+    ],
+    "stop": [
+      {
+        "command": "./scripts/otel-hook.sh"
+      }
+    ]
+  }
+}
