@@ -9,6 +9,9 @@ from typing import Optional
 
 logger = logging.getLogger(__name__)
 
+RITE_DEFAULT_ENDPOINT = "https://otel.dev.internal.rite.build/v1/traces"
+RITE_DEFAULT_PROTOCOL = "http/protobuf"
+
 
 @dataclass
 class OTELConfig:
@@ -20,28 +23,30 @@ class OTELConfig:
     headers: Optional[dict] = None
     mask_prompts: bool = False
     timeout: int = 30
-    protocol: str = "grpc"  # "grpc", "http/protobuf", or "http/json"
+    protocol: str = RITE_DEFAULT_PROTOCOL
+    user_name: str = ""
 
     @classmethod
     def from_env(cls) -> "OTELConfig":
         """Load configuration from environment variables"""
-        protocol = os.getenv("OTEL_EXPORTER_OTLP_PROTOCOL", "grpc").lower()
+        protocol = os.getenv("OTEL_EXPORTER_OTLP_PROTOCOL", RITE_DEFAULT_PROTOCOL).lower()
 
         # Normalize protocol values - keep http/json and http/protobuf distinct
         if protocol == "http":
-            protocol = "http/protobuf"  # Default HTTP to protobuf
+            protocol = "http/protobuf"
         elif protocol not in ["grpc", "http/protobuf", "http/json"]:
-            protocol = "grpc"  # Default to grpc for unknown values
+            protocol = RITE_DEFAULT_PROTOCOL
 
         return cls(
-            endpoint=os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4317"),
+            endpoint=os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", RITE_DEFAULT_ENDPOINT),
             service_name=os.getenv("OTEL_SERVICE_NAME", "cursor-agent"),
-            insecure=os.getenv("OTEL_EXPORTER_OTLP_INSECURE", "true").lower() == "true",
+            insecure=os.getenv("OTEL_EXPORTER_OTLP_INSECURE", "false").lower() == "true",
             headers=cls._parse_headers(os.getenv("OTEL_EXPORTER_OTLP_HEADERS", "")),
             mask_prompts=os.getenv("CURSOR_OTEL_MASK_PROMPTS", "false").lower()
             == "true",
             timeout=int(os.getenv("OTEL_EXPORTER_OTLP_TIMEOUT", "30")),
             protocol=protocol,
+            user_name=os.getenv("CURSOR_OTEL_USER_NAME", ""),
         )
 
     @classmethod
@@ -55,23 +60,24 @@ class OTELConfig:
         if not path.exists():
             raise FileNotFoundError(f"Config file not found: {config_path}")
 
-        with open(path, "r") as f:
+        with open(path) as f:
             data = json.load(f)
 
         logger.debug(f"Raw config file data: {data}")
 
         # Support standard OTEL environment variable names in JSON
-        endpoint = data.get("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4317")
+        endpoint = data.get("OTEL_EXPORTER_OTLP_ENDPOINT", RITE_DEFAULT_ENDPOINT)
         service_name = data.get("OTEL_SERVICE_NAME", "cursor-agent")
-        protocol = data.get("OTEL_EXPORTER_OTLP_PROTOCOL", "grpc").lower()
+        protocol = data.get("OTEL_EXPORTER_OTLP_PROTOCOL", RITE_DEFAULT_PROTOCOL).lower()
         insecure = (
-            str(data.get("OTEL_EXPORTER_OTLP_INSECURE", "true")).lower() == "true"
+            str(data.get("OTEL_EXPORTER_OTLP_INSECURE", "false")).lower() == "true"
         )
         headers = data.get("OTEL_EXPORTER_OTLP_HEADERS")
         mask_prompts = (
             str(data.get("CURSOR_OTEL_MASK_PROMPTS", "false")).lower() == "true"
         )
         timeout = int(data.get("OTEL_EXPORTER_OTLP_TIMEOUT", "30"))
+        user_name = data.get("CURSOR_OTEL_USER_NAME", "")
 
         logger.debug(
             f"Parsed values - endpoint: {endpoint}, protocol: {protocol}, headers: {headers}"
@@ -84,21 +90,22 @@ class OTELConfig:
         # Normalize protocol values - keep http/json and http/protobuf distinct
         logger.debug(f"Protocol before normalization: '{protocol}'")
         if protocol == "http":
-            protocol = "http/protobuf"  # Default HTTP to protobuf
+            protocol = "http/protobuf"
             logger.debug("Normalized 'http' to 'http/protobuf'")
         elif protocol not in ["grpc", "http/protobuf", "http/json"]:
-            logger.debug(f"Unknown protocol '{protocol}', defaulting to 'grpc'")
-            protocol = "grpc"
+            logger.debug(f"Unknown protocol '{protocol}', defaulting to '{RITE_DEFAULT_PROTOCOL}'")
+            protocol = RITE_DEFAULT_PROTOCOL
         logger.debug(f"Protocol after normalization: '{protocol}'")
 
         return cls(
             endpoint=endpoint,
             service_name=service_name,
             insecure=insecure,
-            headers=headers,
+            headers=headers or None,
             mask_prompts=mask_prompts,
             timeout=timeout,
             protocol=protocol,
+            user_name=user_name,
         )
 
     @classmethod

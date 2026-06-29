@@ -29,15 +29,44 @@ Developed for use with [LangGuard.AI's AI Control Plane](https://langguard.ai)
 - **Easy Setup**: Automated installation scripts for Windows and macOS/Linux
 - **Multiple Protocols**: Supports gRPC, HTTP/Protobuf, and HTTP/JSON
 
-## Quick Start
+## Quick Start (Rite Team)
+
+### Install as Cursor Plugin
+
+This repo is a Cursor plugin pre-configured for Rite's OTEL infrastructure. Zero config needed.
+
+**Installation:**
+1. Open Cursor → Customize panel
+2. Find "Cursor OTEL Tracing" in your team plugins (auto-synced from this repo)
+3. Click Install
+4. Restart Cursor — traces flow to `otel.dev.internal.rite.build` automatically
+
+**Defaults (no config file needed):**
+- Endpoint: `https://otel.dev.internal.rite.build/v1/traces`
+- Protocol: `http/protobuf`
+- User: auto-detected from `git config user.email`
+- Insecure: `false`
+
+**Optional override** — create `~/.cursor/hooks/otel_config.json` only if you need to change defaults:
+
+```json
+{
+  "OTEL_EXPORTER_OTLP_ENDPOINT": "https://otel.dev.internal.rite.build/v1/traces",
+  "OTEL_SERVICE_NAME": "cursor-agent",
+  "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
+  "CURSOR_OTEL_USER_NAME": ""
+}
+```
+
+---
+
+## Manual Installation (Alternative)
 
 ### Prerequisites
 
 - Python 3.8 or higher
 - Cursor IDE
 - An OpenTelemetry collector or compatible backend
-
-### Installation
 
 #### macOS/Linux
 

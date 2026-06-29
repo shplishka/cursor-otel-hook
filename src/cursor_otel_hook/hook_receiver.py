@@ -137,8 +137,11 @@ class CursorHookProcessor:
 
     def _setup_tracer(self) -> trace.Tracer:
         """Initialize OpenTelemetry tracer with OTLP exporter"""
-        # Create resource with service name
-        resource = Resource(attributes={SERVICE_NAME: self.config.service_name})
+        # Create resource with service name and user identity
+        resource_attrs = {SERVICE_NAME: self.config.service_name}
+        if self.config.user_name:
+            resource_attrs["user.name"] = self.config.user_name
+        resource = Resource(attributes=resource_attrs)
 
         # Create tracer provider
         provider = TracerProvider(resource=resource)
@@ -887,6 +890,13 @@ Examples:
 
         # Output response as JSON
         print(json.dumps(response))
+
+        # Flush and shutdown the tracer provider to ensure all spans are exported
+        provider = trace.get_tracer_provider()
+        if hasattr(provider, "force_flush"):
+            provider.force_flush(timeout_millis=4000)
+        if hasattr(provider, "shutdown"):
+            provider.shutdown()
 
         logger.info("Hook execution completed successfully")
         logger.info("=" * 60)
